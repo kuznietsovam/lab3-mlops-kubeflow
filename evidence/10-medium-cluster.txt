@@ -1,0 +1,41 @@
+$ kubectl get nodes -o wide
+NAME                    STATUS   ROLES           AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION                     CONTAINER-RUNTIME
+k3d-lab3-kfp-agent-0    Ready    <none>          10m   v1.35.5+k3s1   172.22.0.4    <none>        K3s v1.35.5+k3s1   6.6.87.2-microsoft-standard-WSL2   containerd://2.2.3-k3s1
+k3d-lab3-kfp-server-0   Ready    control-plane   10m   v1.35.5+k3s1   172.22.0.3    <none>        K3s v1.35.5+k3s1   6.6.87.2-microsoft-standard-WSL2   containerd://2.2.3-k3s1
+
+$ kubectl get pods -n kubeflow
+NAME                                                           READY   STATUS      RESTARTS   AGE
+breast-cancer-mlops-gdpzh-system-container-driver-1929124615   0/2     Completed   0          2m54s
+breast-cancer-mlops-gdpzh-system-container-driver-2069560662   0/2     Completed   0          4m14s
+breast-cancer-mlops-gdpzh-system-container-driver-2517174000   0/2     Completed   0          2m7s
+breast-cancer-mlops-gdpzh-system-container-driver-2959988555   0/2     Completed   0          68s
+breast-cancer-mlops-gdpzh-system-container-impl-1333365373     0/2     Completed   0          117s
+breast-cancer-mlops-gdpzh-system-container-impl-236484768      0/2     Completed   0          57s
+breast-cancer-mlops-gdpzh-system-container-impl-2851106875     0/2     Completed   0          4m4s
+breast-cancer-mlops-gdpzh-system-container-impl-2983584836     0/2     Completed   0          2m44s
+breast-cancer-mlops-gdpzh-system-dag-driver-3657132580         0/2     Completed   0          4m44s
+breast-cancer-mlops-gdpzh-system-dag-driver-3930254562         0/2     Completed   0          78s
+cache-deployer-deployment-f98d67b4b-mjvf6                      1/1     Running     0          9m27s
+cache-server-5cb75fd57c-h7pkz                                  1/1     Running     0          9m27s
+metadata-envoy-deployment-ff5789b77-9qdq4                      1/1     Running     0          9m27s
+metadata-grpc-deployment-5bb7748765-2dg7m                      1/1     Running     0          9m27s
+metadata-writer-c7b46db7c-w8xxf                                1/1     Running     0          9m27s
+ml-pipeline-7cbc6c59bb-kbnvh                                   1/1     Running     0          9m27s
+ml-pipeline-persistenceagent-7f555f97c7-tgndt                  1/1     Running     0          9m26s
+ml-pipeline-scheduledworkflow-f7447f4c8-2kgnp                  1/1     Running     0          9m26s
+ml-pipeline-ui-56cbdf7bcf-9w8bf                                1/1     Running     0          9m26s
+ml-pipeline-ui-signing-key-init-2g9h2926d4-gbz2f               0/1     Completed   0          9m26s
+ml-pipeline-viewer-crd-7995b9f6c6-kbwd8                        1/1     Running     0          9m26s
+ml-pipeline-visualizationserver-7c966f7bc8-stbnh               1/1     Running     0          9m25s
+mysql-6c79cb8b66-z7qz8                                         1/1     Running     0          9m25s
+seaweedfs-5f5994896-z6xlr                                      1/1     Running     0          9m25s
+workflow-controller-56b4d7f97f-rtkqc                           1/1     Running     0          9m25s
+
+$ kubectl get workflows -n kubeflow
+NAME                        STATUS      AGE     MESSAGE
+breast-cancer-mlops-gdpzh   Succeeded   4m45s   
+
+$ kubectl top nodes
+NAME                    CPU(cores)   CPU%   MEMORY(bytes)   MEMORY%   
+k3d-lab3-kfp-agent-0    93m          0%     1850Mi          11%       
+k3d-lab3-kfp-server-0   163m         0%     1805Mi          11%       

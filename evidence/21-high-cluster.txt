@@ -1,0 +1,91 @@
+$ kubectl get nodes -o wide
+NAME                    STATUS   ROLES                  AGE   VERSION         INTERNAL-IP   EXTERNAL-IP   OS-IMAGE            KERNEL-VERSION                     CONTAINER-RUNTIME
+k3d-lab3-dkf-agent-0    Ready    <none>                 70m   v1.30.14+k3s2   172.22.0.4    <none>        K3s v1.30.14+k3s2   6.6.87.2-microsoft-standard-WSL2   containerd://1.7.27-k3s1
+k3d-lab3-dkf-server-0   Ready    control-plane,master   70m   v1.30.14+k3s2   172.22.0.3    <none>        K3s v1.30.14+k3s2   6.6.87.2-microsoft-standard-WSL2   containerd://1.7.27-k3s1
+
+$ kubectl -n argocd get applications
+NAME                                    SYNC STATUS   HEALTH STATUS
+deploykf-app-of-apps                    Synced        Healthy
+dkf-core--deploykf-auth                 Synced        Healthy
+dkf-core--deploykf-dashboard            Synced        Healthy
+dkf-core--deploykf-istio-gateway        Synced        Healthy
+dkf-core--deploykf-profiles-generator   Synced        Healthy
+dkf-dep--cert-manager                   Synced        Healthy
+dkf-dep--istio                          Synced        Healthy
+dkf-dep--kyverno                        Synced        Healthy
+dkf-opt--deploykf-minio                 OutOfSync     Healthy
+dkf-opt--deploykf-mysql                 Synced        Healthy
+kf-dep--argo-workflows                  Synced        Healthy
+kf-tools--pipelines                     OutOfSync     Missing
+kf-tools--poddefaults-webhook           Synced        Healthy
+
+$ kubectl -n argocd get pods
+NAME                                                READY   STATUS    RESTARTS      AGE
+argocd-application-controller-0                     1/1     Running   0             69m
+argocd-applicationset-controller-79b7777965-vcs9j   1/1     Running   0             69m
+argocd-dex-server-7c4c796bf8-kqfbg                  1/1     Running   1 (68m ago)   69m
+argocd-notifications-controller-6cb8857cb9-56m5z    1/1     Running   0             69m
+argocd-redis-6c99d949c5-bmncl                       1/1     Running   0             69m
+argocd-repo-server-76997749df-v27v2                 2/2     Running   0             59m
+argocd-server-56bf96f47d-fptcc                      1/1     Running   0             69m
+
+$ kubectl get pods -n kubeflow
+NAME                                               READY   STATUS    RESTARTS   AGE
+admission-webhook-deployment-5d6868c958-rkf9z      1/1     Running   0          20m
+cache-server-5554c48447-dbdhm                      2/2     Running   0          20m
+metadata-envoy-deployment-85865d898c-4kw84         1/1     Running   0          20m
+metadata-grpc-deployment-7fdd5f8656-ls72m          2/2     Running   0          20m
+metadata-writer-8655c5dccb-x4l4n                   2/2     Running   0          20m
+ml-pipeline-77b65c9dff-pcz79                       2/2     Running   0          20m
+ml-pipeline-persistenceagent-85f9fcc565-6kmwg      2/2     Running   0          20m
+ml-pipeline-scheduledworkflow-5796895f8f-vk82x     2/2     Running   0          20m
+ml-pipeline-ui-5875dffb68-fz4q5                    2/2     Running   0          20m
+ml-pipeline-viewer-crd-77c76c589b-prdvh            2/2     Running   0          20m
+ml-pipeline-visualizationserver-7ff88cd8dc-rpwdr   2/2     Running   0          20m
+
+$ kubectl get pods -n team-1
+NAME                                               READY   STATUS            RESTARTS   AGE
+breast-cancer-mlops-n2r5t-1319634815               0/2     Completed         0          11m
+breast-cancer-mlops-n2r5t-1673652982               0/2     Completed         0          10m
+breast-cancer-mlops-n2r5t-2132648401               0/2     Completed         0          11m
+breast-cancer-mlops-n2r5t-3388670704               0/2     Completed         0          10m
+breast-cancer-mlops-n2r5t-3427384163               0/2     Completed         0          9m27s
+breast-cancer-mlops-n2r5t-3743605848               0/2     Completed         0          12m
+breast-cancer-mlops-n2r5t-3849050437               0/2     Completed         0          9m38s
+breast-cancer-mlops-n2r5t-4162186315               0/2     Completed         0          8m43s
+breast-cancer-mlops-n2r5t-705477815                0/2     Completed         0          8m32s
+breast-cancer-mlops-n2r5t-967715257                0/2     Completed         0          8m21s
+ml-pipeline-ui-artifact-7bbf87db6d-zmd2b           2/2     Running           0          20m
+ml-pipeline-visualizationserver-b9b75f559-n5ldv    2/2     Running           0          20m
+retrain-every-3-minzjfh4-1-1520171335-1900195214   0/2     PodInitializing   0          1s
+retrain-every-3-minzjfh4-1-1520171335-3359255773   0/2     Completed         0          12s
+
+$ kubectl get pods (deployKF namespaces)
+cert-manager               cert-manager-759d8cb89-qhkxq                               1/1    Running
+cert-manager               cert-manager-cainjector-644b6cb5d6-fb6lz                   1/1    Running
+cert-manager               cert-manager-webhook-6dd87cdf9b-f69l9                      1/1    Running
+cert-manager               trust-manager-c7f8646b4-p7xwf                              1/1    Running
+deploykf-auth              dex-78559dd88b-k2v4b                                       2/2    Running
+deploykf-auth              oauth2-proxy-c5c974fbc-dtvs2                               2/2    Running
+deploykf-dashboard         central-dashboard-5f44b847c4-7pxvd                         2/2    Running
+deploykf-dashboard         kfam-api-f9d5464fc-pm29j                                   2/2    Running
+deploykf-dashboard         profile-controller-6457d55f59-fk95h                        2/2    Running
+deploykf-istio-gateway     deploykf-gateway-764c4bf66f-hvsn9                          1/1    Running
+deploykf-minio             deploykf-minio-597568d5d8-k4mdk                            2/2    Running
+deploykf-mysql             deploykf-mysql-0                                           1/1    Running
+istio-system               istiod-6fc5f8cd58-9d2mm                                    1/1    Running
+kube-system                svclb-deploykf-gateway-b18ea2f1-xtjnn                      3/3    Running
+kube-system                svclb-deploykf-gateway-b18ea2f1-zzxxz                      3/3    Running
+kyverno                    kyverno-admission-controller-7fb96b7bd9-7b4h7              1/1    Running
+kyverno                    kyverno-admission-controller-7fb96b7bd9-khrsm              1/1    Running
+kyverno                    kyverno-admission-controller-7fb96b7bd9-x5vnh              1/1    Running
+kyverno                    kyverno-background-controller-d959d4dd-snv8m               1/1    Running
+kyverno                    kyverno-cleanup-admission-reports-29951920-npcd9           0/1    Completed
+kyverno                    kyverno-cleanup-cluster-admission-reports-29951920-794mc   0/1    Completed
+kyverno                    kyverno-cleanup-controller-56fb9fbf7c-rdtgw                1/1    Running
+kyverno                    kyverno-reports-controller-56bd77844c-zpcht                1/1    Running
+
+$ kubectl top nodes
+NAME                    CPU(cores)   CPU%   MEMORY(bytes)   MEMORY%   
+k3d-lab3-dkf-agent-0    179m         0%     2607Mi          16%       
+k3d-lab3-dkf-server-0   633m         2%     5056Mi          32%       

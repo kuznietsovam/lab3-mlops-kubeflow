@@ -1,0 +1,13 @@
+# Medium level: k3d (k3s in Docker) cluster for Kubeflow Pipelines. 1 server + 1 agent.
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: lab3-kfp
+servers: 1
+agents: 1
+kubeAPI: {host: "127.0.0.1", hostPort: "6553"}
+ports:
+  - port: 8090:80            # Traefik Ingress: http://kfp.localhost:8090 , http://dashboard.localhost:8090
+    nodeFilters: [loadbalancer]
+options:
+  kubeconfig: {updateDefaultKubeconfig: false, switchCurrentContext: false}

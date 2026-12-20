@@ -1,0 +1,46 @@
+
+==> BEFORE: all applications are Synced
+$ st deploykf-app-of-apps dkf-core--deploykf-profiles-generator
+NAME                                    SYNC     HEALTH
+deploykf-app-of-apps                    Synced   Healthy
+dkf-core--deploykf-profiles-generator   Synced   Healthy
+$ kubectl get profiles
+NAME          AGE
+team-1        41m
+team-1-prod   41m
+
+==> COMMIT: apply the changed Application manifest (values changed)
+$ kubectl apply -f k8s/high/app-of-apps.change-team2.yaml
+application.argoproj.io/deploykf-app-of-apps configured
+[ OK ] deploykf-app-of-apps is OutOfSync
+$ st deploykf-app-of-apps dkf-core--deploykf-profiles-generator
+NAME                                    SYNC        HEALTH
+deploykf-app-of-apps                    OutOfSync   Healthy
+dkf-core--deploykf-profiles-generator   Synced      Healthy
+
+==> SYNC deploykf-app-of-apps
+[ OK ] deploykf-app-of-apps is Synced
+[ OK ] child profiles-generator is OutOfSync
+$ st deploykf-app-of-apps dkf-core--deploykf-profiles-generator
+NAME                                    SYNC        HEALTH
+deploykf-app-of-apps                    Synced      Healthy
+dkf-core--deploykf-profiles-generator   OutOfSync   Healthy
+
+==> SYNC dkf-core--deploykf-profiles-generator
+[ OK ] child is Synced
+
+==> AFTER
+$ st deploykf-app-of-apps dkf-core--deploykf-profiles-generator
+NAME                                    SYNC     HEALTH
+deploykf-app-of-apps                    Synced   Healthy
+dkf-core--deploykf-profiles-generator   Synced   Healthy
+$ kubectl get profiles
+NAME          AGE
+team-1        43m
+team-1-prod   43m
+team-2        11s
+$ kubectl get ns team-1 team-1-prod team-2
+NAME          STATUS   AGE
+team-1        Active   43m
+team-1-prod   Active   43m
+team-2        Active   11s

@@ -1,0 +1,9 @@
+=== pod breast-cancer-mlops-n2r5t-1673652982
+trained RandomForest(n_estimators=100); train accuracy=1.0000
+=== pod breast-cancer-mlops-n2r5t-2132648401
+data set: 569 rows, 30 features; train=426 test=143
+=== pod breast-cancer-mlops-n2r5t-3427384163
+accuracy=0.9580 f1=0.9670 roc_auc=0.9950
+confusion matrix [[TN FP] [FN TP]] = [[49, 4], [2, 88]]
+=== pod breast-cancer-mlops-n2r5t-967715257
+patient #7: predicted=malignant (P(malignant)=0.960, P(benign)=0.040); actual=malignant; CORRECT

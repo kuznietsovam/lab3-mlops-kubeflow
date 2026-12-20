@@ -1,0 +1,21 @@
+# High level: SEPARATE k3d cluster for ArgoCD + deployKF (Kubeflow).
+# deployKF 0.1.5 supports Kubernetes 1.21-1.30 -> pin k3s 1.30 (NOT the k3d default 1.35).
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: lab3-dkf
+servers: 1
+agents: 1
+image: rancher/k3s:v1.30.14-k3s2
+kubeAPI: {host: "127.0.0.1", hostPort: "6554"}
+ports:
+  - port: 8080:8080            # deployKF gateway (http)   -> Service type LoadBalancer (k3s ServiceLB)
+    nodeFilters: [loadbalancer]
+  - port: 8443:8443            # deployKF gateway (https)
+    nodeFilters: [loadbalancer]
+options:
+  k3s:
+    extraArgs:
+      # Traefik's Gateway-API CRDs confuse Istio 1.17 on newer k3s (deployKF issue #252); Istio is our ingress anyway
+      - {arg: "--disable=traefik", nodeFilters: ["server:*"]}
+  kubeconfig: {updateDefaultKubeconfig: false, switchCurrentContext: false}

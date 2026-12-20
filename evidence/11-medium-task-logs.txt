@@ -1,0 +1,315 @@
+=== task: load-data   pod: breast-cancer-mlops-gdpzh-system-container-impl-2851106875
+time=2026-12-12T21:14:10.575Z level=INFO msg="capturing logs" argo=true
+time=2026-12-12T21:14:10.576Z level=INFO msg="waiting for signals" argo=true signalPath=/var/run/argo/ctr/main/signal
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment 
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment 
+[notice] A new release of pip is available: 25.0.1 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+[KFP Executor 2026-12-12 21:14:31,531 INFO]: Looking for component `load_data` in --component_module_path `/tmp/tmp.6ESFhgQe0A/ephemeral_component.py`
+[KFP Executor 2026-12-12 21:14:31,531 INFO]: Loading KFP component "load_data" from /tmp/tmp.6ESFhgQe0A/ephemeral_component.py (directory "/tmp/tmp.6ESFhgQe0A" and module name "ephemeral_component")
+[KFP Executor 2026-12-12 21:14:31,532 INFO]: Got executor_input:
+{
+    "inputs": {
+        "parameterValues": {
+            "seed": 42,
+            "test_size": 0.25
+        }
+    },
+    "outputs": {
+        "parameters": {
+            "Output": {
+                "outputFile": "/tmp/kfp/outputs/Output"
+            }
+        },
+        "artifacts": {
+            "executor-logs": {
+                "artifacts": [
+                    {
+                        "name": "executor-logs",
+                        "type": {
+                            "schemaTitle": "system.Artifact"
+                        },
+                        "uri": "minio://mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/load-data/470e2efe-b42f-4b1d-a11a-288e9c2955fc/executor-logs-0"
+                    }
+                ]
+            },
+            "test_data": {
+                "artifacts": [
+                    {
+                        "name": "test_data",
+                        "type": {
+                            "schemaTitle": "system.Dataset",
+                            "schemaVersion": "0.0.1"
+                        },
+                        "uri": "minio://mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/load-data/470e2efe-b42f-4b1d-a11a-288e9c2955fc/test_data"
+                    }
+                ]
+            },
+            "train_data": {
+                "artifacts": [
+                    {
+                        "name": "train_data",
+                        "type": {
+                            "schemaTitle": "system.Dataset",
+                            "schemaVersion": "0.0.1"
+                        },
+                        "uri": "minio://mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/load-data/470e2efe-b42f-4b1d-a11a-288e9c2955fc/train_data"
+                    }
+                ]
+            }
+        },
+        "outputFile": "/minio/mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/load-data/470e2efe-b42f-4b1d-a11a-288e9c2955fc/output_metadata.json"
+    }
+}
+data set: 569 rows, 30 features; train=426 test=143
+[KFP Executor 2026-12-12 21:14:32,385 WARNING]: Automatic preview unavailable for output 'test_data'; its artifact is unchanged: Automatic previews require directory artifacts; single-file outputs are left unchanged.
+[KFP Executor 2026-12-12 21:14:32,386 WARNING]: Automatic preview unavailable for output 'train_data'; its artifact is unchanged: Automatic previews require directory artifacts; single-file outputs are left unchanged.
+[KFP Executor 2026-12-12 21:14:32,386 INFO]: Wrote executor output file to /minio/mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/load-data/470e2efe-b42f-4b1d-a11a-288e9c2955fc/output_met
+=== task: train-model   pod: breast-cancer-mlops-gdpzh-system-container-impl-2983584836
+time=2026-12-12T21:14:56.123Z level=INFO msg="capturing logs" argo=true
+time=2026-12-12T21:14:56.124Z level=INFO msg="waiting for signals" argo=true signalPath=/var/run/argo/ctr/main/signal
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment 
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment 
+[notice] A new release of pip is available: 25.0.1 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+[KFP Executor 2026-12-12 21:15:18,647 INFO]: Looking for component `train_model` in --component_module_path `/tmp/tmp.SuM9Kalbzf/ephemeral_component.py`
+[KFP Executor 2026-12-12 21:15:18,647 INFO]: Loading KFP component "train_model" from /tmp/tmp.SuM9Kalbzf/ephemeral_component.py (directory "/tmp/tmp.SuM9Kalbzf" and module name "ephemeral_component")
+[KFP Executor 2026-12-12 21:15:18,648 INFO]: Got executor_input:
+{
+    "inputs": {
+        "artifacts": {
+            "train_data": {
+                "artifacts": [
+                    {
+                        "name": "3",
+                        "type": {
+                            "instanceSchema": ""
+                        },
+                        "uri": "minio://mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/load-data/470e2efe-b42f-4b1d-a11a-288e9c2955fc/train_data",
+                        "metadata": {
+                            "display_name": "train_data",
+                            "features": 30,
+                            "rows": 426,
+                            "store_session_info": "{\"Provider\":\"minio\",\"Params\":{\"accessKeyKey\":\"accesskey\",\"disableSSL\":\"true\",\"endpoint\":\"seaweedfs.kubeflow:9000\",\"fromEnv\":\"false\",\"maxRetries\":
+                        }
+                    }
+                ]
+            }
+        },
+        "parameterValues": {
+            "n_estimators": 100,
+            "seed": 42
+        }
+    },
+    "outputs": {
+        "artifacts": {
+            "executor-logs": {
+                "artifacts": [
+                    {
+                        "name": "executor-logs",
+                        "type": {
+                            "schemaTitle": "system.Artifact"
+                        },
+                        "uri": "minio://mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/train-model/434b8337-e6b1-4cdf-83fc-c9be518d258c/executor-logs-0"
+                    }
+                ]
+            },
+            "model": {
+                "artifacts": [
+                    {
+                        "name": "model",
+                        "type": {
+                            "schemaTitle": "system.Model",
+                            "schemaVersion": "0.0.1"
+                        },
+                        "uri": "minio://mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/train-model/434b8337-e6b1-4cdf-83fc-c9be518d258c/model"
+                    }
+                ]
+            },
+            "train_metrics": {
+                "artifacts": [
+                    {
+                        "name": "train_metrics",
+                        "type": {
+                            "schemaTitle": "system.Metrics",
+                            "schemaVersion": "0.0.1"
+                        },
+                        "uri": "minio://mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/train-model/434b8337-e6b1-4cdf-83fc-c9be518d258c/train_metrics"
+                    }
+                ]
+            }
+        },
+        "outputFile": "/minio/mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/train-model/434b8337-e6b1-4cdf-83fc-c9be518d258c/output_metadata.json"
+    }
+}
+trained RandomForest(n_estimators=100); train accuracy=1.0000
+[KFP Executor 2026-12-12 21:15:19,719 WARNING]: Automatic preview unavailable for output 'model'; its artifact is unchanged: Automatic previews require directory artifacts; single-file outputs are left unchanged.
+[KFP Executor 2026-12-12 21:15:19,720 INFO]: Wrote executor output file to /minio/mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/train-model/434b8337-e6b1-4cdf-83fc-c9be518d258c/output_m
+=== task: evaluate-model   pod: breast-cancer-mlops-gdpzh-system-container-impl-1333365373
+time=2026-12-12T21:15:43.301Z level=INFO msg="capturing logs" argo=true
+time=2026-12-12T21:15:43.302Z level=INFO msg="waiting for signals" argo=true signalPath=/var/run/argo/ctr/main/signal
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment 
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment 
+[notice] A new release of pip is available: 25.0.1 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+[KFP Executor 2026-12-12 21:16:07,434 INFO]: Looking for component `evaluate_model` in --component_module_path `/tmp/tmp.o43oNzER1s/ephemeral_component.py`
+[KFP Executor 2026-12-12 21:16:07,434 INFO]: Loading KFP component "evaluate_model" from /tmp/tmp.o43oNzER1s/ephemeral_component.py (directory "/tmp/tmp.o43oNzER1s" and module name "ephemeral_component")
+[KFP Executor 2026-12-12 21:16:07,435 INFO]: Got executor_input:
+{
+    "inputs": {
+        "artifacts": {
+            "model": {
+                "artifacts": [
+                    {
+                        "name": "5",
+                        "type": {
+                            "instanceSchema": ""
+                        },
+                        "uri": "minio://mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/train-model/434b8337-e6b1-4cdf-83fc-c9be518d258c/model",
+                        "metadata": {
+                            "algorithm": "RandomForest",
+                            "display_name": "model",
+                            "framework": "scikit-learn",
+                            "n_estimators": 100,
+                            "store_session_info": "{\"Provider\":\"minio\",\"Params\":{\"accessKeyKey\":\"accesskey\",\"disableSSL\":\"true\",\"endpoint\":\"seaweedfs.kubeflow:9000\",\"fromEnv\":\"false\",\"maxRetries\":
+                        }
+                    }
+                ]
+            },
+            "test_data": {
+                "artifacts": [
+                    {
+                        "name": "2",
+                        "type": {
+                            "instanceSchema": ""
+                        },
+                        "uri": "minio://mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/load-data/470e2efe-b42f-4b1d-a11a-288e9c2955fc/test_data",
+                        "metadata": {
+                            "display_name": "test_data",
+                            "rows": 143,
+                            "store_session_info": "{\"Provider\":\"minio\",\"Params\":{\"accessKeyKey\":\"accesskey\",\"disableSSL\":\"true\",\"endpoint\":\"seaweedfs.kubeflow:9000\",\"fromEnv\":\"false\",\"maxRetries\":
+                        }
+                    }
+                ]
+            }
+        }
+    },
+    "outputs": {
+        "parameters": {
+            "Output": {
+                "outputFile": "/tmp/kfp/outputs/Output"
+            }
+        },
+        "artifacts": {
+            "cls_metrics": {
+                "artifacts": [
+                    {
+                        "name": "cls_metrics",
+                        "type": {
+                            "schemaTitle": "system.ClassificationMetrics",
+                            "schemaVersion": "0.0.1"
+                        },
+                        "uri": "minio://mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/evaluate-model/2c099ab6-6d05-4cdc-bd49-e76aacec62d0/cls_metrics"
+                    }
+                ]
+            },
+            "executor-logs": {
+                "artifacts": [
+                    {
+                        "name": "executor-logs",
+                        "type": {
+                            "schemaTitle": "system.Artifact"
+                        },
+                        "uri": "minio://mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/evaluate-model/2c099ab6-6d05-4cdc-bd49-e76aacec62d0/executor-logs-0"
+                    }
+                ]
+            },
+            "metrics": {
+                "artifacts": [
+                    {
+                        "name": "metrics",
+                        "type": {
+                            "schemaTitle": "system.Metrics",
+                            "schemaVersion": "0.0.1"
+                        },
+                        "uri": "minio://mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/evaluate-model/2c099ab6-6d05-4cdc-bd49-e76aacec62d0/metrics"
+                    }
+                ]
+            }
+        },
+        "outputFile": "/minio/mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/evaluate-model/2c099ab6-6d05-4cdc-bd49-e76aacec62d0/output_metadata.json"
+    }
+}
+accuracy=0.9580 f1=0.9670 roc_auc=0.9950
+confusion matrix [[TN FP] [FN TP]] = [[49, 4], [2, 88]]
+[KFP Executor 2026-12-12 21:16:08,446 INFO]: Wrote executor output file to /minio/mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/evaluate-model/2c099ab6-6d05-4cdc-bd49-e76aacec62d0/outpu
+=== task: predict-sample   pod: breast-cancer-mlops-gdpzh-system-container-impl-236484768
+time=2026-12-12T21:16:42.511Z level=INFO msg="capturing logs" argo=true
+time=2026-12-12T21:16:42.512Z level=INFO msg="waiting for signals" argo=true signalPath=/var/run/argo/ctr/main/signal
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment 
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment 
+[notice] A new release of pip is available: 25.0.1 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+[KFP Executor 2026-12-12 21:17:10,135 INFO]: Looking for component `predict_sample` in --component_module_path `/tmp/tmp.98Mkai30MT/ephemeral_component.py`
+[KFP Executor 2026-12-12 21:17:10,135 INFO]: Loading KFP component "predict_sample" from /tmp/tmp.98Mkai30MT/ephemeral_component.py (directory "/tmp/tmp.98Mkai30MT" and module name "ephemeral_component")
+[KFP Executor 2026-12-12 21:17:10,136 INFO]: Got executor_input:
+{
+    "inputs": {
+        "artifacts": {
+            "model": {
+                "artifacts": [
+                    {
+                        "name": "5",
+                        "uri": "minio://mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/train-model/434b8337-e6b1-4cdf-83fc-c9be518d258c/model",
+                        "metadata": {
+                            "algorithm": "RandomForest",
+                            "display_name": "model",
+                            "framework": "scikit-learn",
+                            "n_estimators": 100,
+                            "store_session_info": "{\"Provider\":\"minio\",\"Params\":{\"accessKeyKey\":\"accesskey\",\"disableSSL\":\"true\",\"endpoint\":\"seaweedfs.kubeflow:9000\",\"fromEnv\":\"false\",\"maxRetries\":
+                        }
+                    }
+                ]
+            },
+            "test_data": {
+                "artifacts": [
+                    {
+                        "name": "2",
+                        "uri": "minio://mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/load-data/470e2efe-b42f-4b1d-a11a-288e9c2955fc/test_data",
+                        "metadata": {
+                            "display_name": "test_data",
+                            "rows": 143,
+                            "store_session_info": "{\"Provider\":\"minio\",\"Params\":{\"accessKeyKey\":\"accesskey\",\"disableSSL\":\"true\",\"endpoint\":\"seaweedfs.kubeflow:9000\",\"fromEnv\":\"false\",\"maxRetries\":
+                        }
+                    }
+                ]
+            }
+        },
+        "parameterValues": {
+            "row": 7
+        }
+    },
+    "outputs": {
+        "parameters": {
+            "Output": {
+                "outputFile": "/tmp/kfp/outputs/Output"
+            }
+        },
+        "artifacts": {
+            "executor-logs": {
+                "artifacts": [
+                    {
+                        "name": "executor-logs",
+                        "type": {
+                            "schemaTitle": "system.Artifact"
+                        },
+                        "uri": "minio://mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/predict-sample/30316690-7a8d-4d37-938a-8054217b37e0/executor-logs-0"
+                    }
+                ]
+            }
+        },
+        "outputFile": "/minio/mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/predict-sample/30316690-7a8d-4d37-938a-8054217b37e0/output_metadata.json"
+    }
+}
+patient #7: predicted=malignant (P(malignant)=0.960, P(benign)=0.040); actual=malignant; CORRECT
+[KFP Executor 2026-12-12 21:17:11,129 INFO]: Wrote executor output file to /minio/mlpipeline/v2/artifacts/breast-cancer-mlops/fb9f1b08-8a80-469e-b06e-afce52a10191/predict-sample/30316690-7a8d-4d37-938a-8054217b37e0/outpu

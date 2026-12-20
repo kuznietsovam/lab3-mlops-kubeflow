@@ -1,0 +1,22 @@
+$ kubectl get scheduledworkflows -n team-1
+NAME                       AGE
+retrain-every-3-minzjfh4   9m8s
+
+$ kubectl get workflows -n team-1
+NAME                                    STATUS      AGE
+breast-cancer-mlops-msplj               Succeeded   8m20s
+breast-cancer-mlops-n2r5t               Succeeded   20m
+retrain-every-3-minzjfh4-1-1520171335   Succeeded   8m40s
+retrain-every-3-minzjfh4-2-1536948954   Succeeded   4m17s
+retrain-every-3-minzjfh4-3-1553726573   Running     7s
+
+$ kubectl -n kubeflow logs deploy/ml-pipeline-scheduledworkflow | grep "successfully submitted"
+time="2026-12-12T22:48:11Z" level=info msg="Submitting workflow for ScheduledWorkflow (retrain-every-3-minzjfh4): workflow (retrain-every-3-minzjfh4-1-1520171335) successfully submitted (scheduled at: 2026-12-12 22:48:00 +0000 UTC
+time="2026-12-12T22:52:34Z" level=info msg="Submitting workflow for ScheduledWorkflow (retrain-every-3-minzjfh4): workflow (retrain-every-3-minzjfh4-2-1536948954) successfully submitted (scheduled at: 2026-12-12 22:51:00 +0000 UTC
+time="2026-12-12T22:56:44Z" level=info msg="Submitting workflow for ScheduledWorkflow (retrain-every-3-minzjfh4): workflow (retrain-every-3-minzjfh4-3-1553726573) successfully submitted (scheduled at: 2026-12-12 22:54:00 +0000 UTC
+
+$ python recurring.py (output)
+[ 480s] runs created by schedule: 2  retrain-every-3-minzjfh4-1-1520171335=SUCCEEDED, retrain-every-3-minzjfh4-2-1536948954=RUNNING
+[ 500s] runs created by schedule: 2  retrain-every-3-minzjfh4-1-1520171335=SUCCEEDED, retrain-every-3-minzjfh4-2-1536948954=RUNNING
+[ 520s] runs created by schedule: 2  retrain-every-3-minzjfh4-1-1520171335=SUCCEEDED, retrain-every-3-minzjfh4-2-1536948954=RUNNING
+[ 540s] runs created by schedule: 2  retrain-every-3-minzjfh4-1-1520171335=SUCCEEDED, retrain-every-3-minzjfh4-2-1536948954=RUNNING

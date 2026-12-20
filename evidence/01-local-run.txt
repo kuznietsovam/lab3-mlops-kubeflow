@@ -1,0 +1,308 @@
+[notice] To update, run: pip install --upgrade pip
+kfp 2.18.3 python 3.12.16
+runner: SubprocessRunner
+21:35:21.860 - INFO - Running pipeline: 'breast-cancer-mlops'
+--------------------------------------------------------------------------------
+21:35:21.863 - INFO - Executing task 'load-data'
+21:35:21.863 - INFO - Streamed logs:
+
+    [KFP Executor 2026-12-12 21:35:38,535 INFO]: Looking for component `load_data` in --component_module_path `/tmp/tmp.sJstkOfLnd/ephemeral_component.py`
+    [KFP Executor 2026-12-12 21:35:38,535 INFO]: Loading KFP component "load_data" from /tmp/tmp.sJstkOfLnd/ephemeral_component.py (directory "/tmp/tmp.sJstkOfLnd" and module name "ephemeral_component")
+    [KFP Executor 2026-12-12 21:35:38,537 INFO]: Got executor_input:
+    {
+        "inputs": {
+            "parameterValues": {
+                "test_size": 0.25,
+                "seed": 42
+            }
+        },
+        "outputs": {
+            "parameters": {
+                "Output": {
+                    "outputFile": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/load-data/Output"
+                }
+            },
+            "artifacts": {
+                "train_data": {
+                    "artifacts": [
+                        {
+                            "name": "train_data",
+                            "type": {
+                                "schemaTitle": "system.Dataset",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/load-data/train_data",
+                            "metadata": {}
+                        }
+                    ]
+                },
+                "test_data": {
+                    "artifacts": [
+                        {
+                            "name": "test_data",
+                            "type": {
+                                "schemaTitle": "system.Dataset",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/load-data/test_data",
+                            "metadata": {}
+                        }
+                    ]
+                }
+            },
+            "outputFile": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/load-data/executor_output.json"
+        }
+    }
+    data set: 569 rows, 30 features; train=426 test=143
+    [KFP Executor 2026-12-12 21:35:39,416 WARNING]: Automatic preview unavailable for output 'train_data'; its artifact is unchanged: Automatic previews require directory artifacts; single-file outputs are left unchanged.
+    [KFP Executor 2026-12-12 21:35:39,418 WARNING]: Automatic preview unavailable for output 'test_data'; its artifact is unchanged: Automatic previews require directory artifacts; single-file outputs are left unchanged.
+    [KFP Executor 2026-12-12 21:35:39,423 INFO]: Wrote executor output file to /work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/load-data/executor_output.json.
+    
+
+21:35:39.928 - INFO - Task 'load-data' finished with status SUCCESS
+21:35:39.935 - INFO - Task 'load-data' outputs:
+    Output: 569
+    train_data: Dataset( name='train_data',
+                         uri='/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/load-data/train_data',
+                         metadata={'features': 30.0, 'rows': 426.0} )
+    test_data: Dataset( name='test_data',
+                        uri='/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/load-data/test_data',
+                        metadata={'rows': 143.0} )
+--------------------------------------------------------------------------------
+21:35:39.935 - INFO - Executing task 'train-model'
+21:35:39.935 - INFO - Streamed logs:
+
+    [KFP Executor 2026-12-12 21:35:52,956 INFO]: Looking for component `train_model` in --component_module_path `/tmp/tmp.yhIghEfdvg/ephemeral_component.py`
+    [KFP Executor 2026-12-12 21:35:52,956 INFO]: Loading KFP component "train_model" from /tmp/tmp.yhIghEfdvg/ephemeral_component.py (directory "/tmp/tmp.yhIghEfdvg" and module name "ephemeral_component")
+    [KFP Executor 2026-12-12 21:35:52,957 INFO]: Got executor_input:
+    {
+        "inputs": {
+            "artifacts": {
+                "train_data": {
+                    "artifacts": [
+                        {
+                            "name": "train_data",
+                            "type": {
+                                "schemaTitle": "system.Dataset",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/load-data/train_data",
+                            "metadata": {
+                                "features": 30.0,
+                                "rows": 426.0
+                            }
+                        }
+                    ]
+                }
+            },
+            "parameterValues": {
+                "n_estimators": 100,
+                "seed": 42
+            }
+        },
+        "outputs": {
+            "artifacts": {
+                "model": {
+                    "artifacts": [
+                        {
+                            "name": "model",
+                            "type": {
+                                "schemaTitle": "system.Model",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/train-model/model",
+                            "metadata": {}
+                        }
+                    ]
+                },
+                "train_metrics": {
+                    "artifacts": [
+                        {
+                            "name": "train_metrics",
+                            "type": {
+                                "schemaTitle": "system.Metrics",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/train-model/train_metrics",
+                            "metadata": {}
+                        }
+                    ]
+                }
+            },
+            "outputFile": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/train-model/executor_output.json"
+        }
+    }
+    trained RandomForest(n_estimators=100); train accuracy=1.0000
+    [KFP Executor 2026-12-12 21:35:53,963 WARNING]: Automatic preview unavailable for output 'model'; its artifact is unchanged: Automatic previews require directory artifacts; single-file outputs are left unchanged.
+    [KFP Executor 2026-12-12 21:35:53,969 INFO]: Wrote executor output file to /work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/train-model/executor_output.json.
+    
+
+21:35:54.501 - INFO - Task 'train-model' finished with status SUCCESS
+21:35:54.507 - INFO - Task 'train-model' outputs:
+    model: Model( name='model',
+                  uri='/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/train-model/model',
+                  metadata={'algorithm': 'RandomForest', 'n_estimators': 100.0, 'framework': 'scikit-learn'} )
+    train_metrics: Metrics( name='train_metrics',
+                            uri='/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/train-model/train_metrics',
+                            metadata={'train_accuracy': 1.0} )
+--------------------------------------------------------------------------------
+21:35:54.508 - INFO - Executing task 'evaluate-model'
+21:35:54.508 - INFO - Streamed logs:
+
+    [KFP Executor 2026-12-12 21:36:07,429 INFO]: Looking for component `evaluate_model` in --component_module_path `/tmp/tmp.1uL3wIlYVi/ephemeral_component.py`
+    [KFP Executor 2026-12-12 21:36:07,429 INFO]: Loading KFP component "evaluate_model" from /tmp/tmp.1uL3wIlYVi/ephemeral_component.py (directory "/tmp/tmp.1uL3wIlYVi" and module name "ephemeral_component")
+    [KFP Executor 2026-12-12 21:36:07,430 INFO]: Got executor_input:
+    {
+        "inputs": {
+            "artifacts": {
+                "model": {
+                    "artifacts": [
+                        {
+                            "name": "model",
+                            "type": {
+                                "schemaTitle": "system.Model",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/train-model/model",
+                            "metadata": {
+                                "algorithm": "RandomForest",
+                                "n_estimators": 100.0,
+                                "framework": "scikit-learn"
+                            }
+                        }
+                    ]
+                },
+                "test_data": {
+                    "artifacts": [
+                        {
+                            "name": "test_data",
+                            "type": {
+                                "schemaTitle": "system.Dataset",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/load-data/test_data",
+                            "metadata": {
+                                "rows": 143.0
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        "outputs": {
+            "parameters": {
+                "Output": {
+                    "outputFile": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/evaluate-model/Output"
+                }
+            },
+            "artifacts": {
+                "cls_metrics": {
+                    "artifacts": [
+                        {
+                            "name": "cls_metrics",
+                            "type": {
+                                "schemaTitle": "system.ClassificationMetrics",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/evaluate-model/cls_metrics",
+                            "metadata": {}
+                        }
+                    ]
+                },
+                "metrics": {
+                    "artifacts": [
+                        {
+                            "name": "metrics",
+                            "type": {
+                                "schemaTitle": "system.Metrics",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/evaluate-model/metrics",
+                            "metadata": {}
+                        }
+                    ]
+                }
+            },
+            "outputFile": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/evaluate-model/executor_output.json"
+        }
+    }
+    accuracy=0.9580 f1=0.9670 roc_auc=0.9950
+    confusion matrix [[TN FP] [FN TP]] = [[49, 4], [2, 88]]
+    [KFP Executor 2026-12-12 21:36:08,333 INFO]: Wrote executor output file to /work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/evaluate-model/executor_output.json.
+    
+
+21:36:08.918 - INFO - Task 'evaluate-model' finished with status SUCCESS
+21:36:08.925 - INFO - Task 'evaluate-model' outputs:
+    Output: 0.958041958041958
+    cls_metrics: ClassificationMetrics( name='cls_metrics',
+                                        uri='/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/evaluate-model/cls_metrics',
+                                        metadata={'confusionMatrix': {'annotationSpecs': [{'displayName': 'malignant'}, {'displayName': 'benign'}], 'rows': [{'row': [49.0, 4.0]}, {'row': [2.0, 88.0]}]}} )
+    metrics: Metrics( name='metrics',
+                      uri='/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/evaluate-model/metrics',
+                      metadata={'precision': 0.9565217391304348, 'f1': 0.967032967032967, 'recall': 0.9777777777777777, 'roc_auc': 0.9949685534591195, 'accuracy': 0.958041958041958} )
+--------------------------------------------------------------------------------
+21:36:08.926 - INFO - Executing task 'predict-sample'
+21:36:08.926 - INFO - Streamed logs:
+
+    [KFP Executor 2026-12-12 21:36:22,899 INFO]: Looking for component `predict_sample` in --component_module_path `/tmp/tmp.aWsF60ilON/ephemeral_component.py`
+    [KFP Executor 2026-12-12 21:36:22,899 INFO]: Loading KFP component "predict_sample" from /tmp/tmp.aWsF60ilON/ephemeral_component.py (directory "/tmp/tmp.aWsF60ilON" and module name "ephemeral_component")
+    [KFP Executor 2026-12-12 21:36:22,901 INFO]: Got executor_input:
+    {
+        "inputs": {
+            "artifacts": {
+                "model": {
+                    "artifacts": [
+                        {
+                            "name": "model",
+                            "type": {
+                                "schemaTitle": "system.Model",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/train-model/model",
+                            "metadata": {
+                                "algorithm": "RandomForest",
+                                "n_estimators": 100.0,
+                                "framework": "scikit-learn"
+                            }
+                        }
+                    ]
+                },
+                "test_data": {
+                    "artifacts": [
+                        {
+                            "name": "test_data",
+                            "type": {
+                                "schemaTitle": "system.Dataset",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/load-data/test_data",
+                            "metadata": {
+                                "rows": 143.0
+                            }
+                        }
+                    ]
+                }
+            },
+            "parameterValues": {
+                "row": 7
+            }
+        },
+        "outputs": {
+            "parameters": {
+                "Output": {
+                    "outputFile": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/predict-sample/Output"
+                }
+            },
+            "outputFile": "/work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/predict-sample/executor_output.json"
+        }
+    }
+    patient #7: predicted=malignant (P(malignant)=0.960, P(benign)=0.040); actual=malignant; CORRECT
+    [KFP Executor 2026-12-12 21:36:23,875 INFO]: Wrote executor output file to /work/local_outputs/breast-cancer-mlops-2026-12-12-21-35-21-860203/predict-sample/executor_output.json.
+    
+
+21:36:24.412 - INFO - Task 'predict-sample' finished with status SUCCESS
+21:36:24.419 - INFO - Task 'predict-sample' outputs:
+    Output: 'patient #7: predicted=malignant (P(malignant)=0.960, P(benign)=0.040); actual=malignant; CORRECT'
+--------------------------------------------------------------------------------
+21:36:24.419 - INFO - Pipeline 'breast-cancer-mlops' finished with status SUCCESS
+pipeline finished

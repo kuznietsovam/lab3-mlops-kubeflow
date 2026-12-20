@@ -1,0 +1,32 @@
+# Kubernetes credentials
+.kube/
+kubeconfig
+kubeconfig-*
+*.kubeconfig
+
+# Python environments
+.venv/
+.venv-dkf/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local outputs and caches
+local_outputs/
+.cache/
+*.log
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/

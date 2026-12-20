@@ -1,0 +1,66 @@
+### запуск 1: сбій Istio (Helm-репозиторій istio-release.storage.googleapis.com → HTTP 403)
+==> sync-wave 10: dkf-dep--cert-manager 
+[wave 10] dkf-dep--cert-manager: sync attempt 1
+[ OK ] dkf-dep--cert-manager Synced/Healthy
+==> sync-wave 11: dkf-dep--istio 
+[wave 11] dkf-dep--istio: sync attempt 1
+[wave 11] dkf-dep--istio: sync attempt 2
+[wave 11] dkf-dep--istio: sync attempt 3
+[FAIL] dkf-dep--istio failed after 3 attempts
+[FAIL] wave 11: dkf-dep--istio is not Synced/Healthy
+
+### запуск 2: після виправлення плагіна (blob.istio.io) — до wave 30
+==> sync-wave 10: dkf-dep--cert-manager 
+[wave 10] dkf-dep--cert-manager: sync attempt 1
+==> sync-wave 11: dkf-dep--istio 
+[wave 11] dkf-dep--istio: sync attempt 1
+  dkf-dep--istio not healthy yet: ComparisonError: Failed to load target state: failed to generate manifest for source 1 of 1: rpc error: code = Unknown desc = Manifest generation error (cached): plug
+[wave 11] dkf-dep--istio: sync attempt 2
+==> sync-wave 19: dkf-dep--kyverno 
+[wave 19] dkf-dep--kyverno: sync attempt 1
+==> sync-wave 20: dkf-core--deploykf-istio-gateway 
+[wave 20] dkf-core--deploykf-istio-gateway: sync attempt 1
+==> sync-wave 21: dkf-core--deploykf-auth dkf-core--deploykf-dashboard 
+[wave 21] dkf-core--deploykf-auth: sync attempt 1
+[wave 21] dkf-core--deploykf-dashboard: sync attempt 1
+==> sync-wave 23: dkf-core--deploykf-profiles-generator 
+[wave 23] dkf-core--deploykf-profiles-generator: sync attempt 1
+  dkf-core--deploykf-profiles-generator not healthy yet: one or more objects failed to apply, reason: error running rbacReconcile: error running kubectl auth reconcile: namespaces "team-1-prod" not fo
+[wave 23] dkf-core--deploykf-profiles-generator: sync attempt 2
+==> sync-wave 30: dkf-opt--deploykf-minio dkf-opt--deploykf-mysql 
+[wave 30] dkf-opt--deploykf-minio: sync attempt 1
+[wave 30] dkf-opt--deploykf-mysql: sync attempt 1
+  dkf-opt--deploykf-minio not healthy yet: one or more synchronization tasks completed unsuccessfully
+[wave 30] dkf-opt--deploykf-minio: sync attempt 2
+  dkf-opt--deploykf-minio not healthy yet: one or more synchronization tasks completed unsuccessfully
+[wave 30] dkf-opt--deploykf-minio: sync attempt 3
+  dkf-opt--deploykf-minio not healthy yet: one or more synchronization tasks completed unsuccessfully
+[FAIL] dkf-opt--deploykf-minio failed after 3 attempts
+[FAIL] wave 30: dkf-opt--deploykf-minio is not Synced/Healthy
+
+### запуск 3: після імпорту образів bitnamilegacy
+==> sync-wave 10: dkf-dep--cert-manager 
+==> sync-wave 11: dkf-dep--istio 
+==> sync-wave 19: dkf-dep--kyverno 
+==> sync-wave 20: dkf-core--deploykf-istio-gateway 
+==> sync-wave 21: dkf-core--deploykf-auth dkf-core--deploykf-dashboard 
+==> sync-wave 23: dkf-core--deploykf-profiles-generator 
+==> sync-wave 30: dkf-opt--deploykf-minio dkf-opt--deploykf-mysql 
+  dkf-opt--deploykf-minio not healthy yet: one or more synchronization tasks completed unsuccessfully
+==> sync-wave 50: kf-dep--argo-workflows 
+==> sync-wave 60: kf-tools--pipelines kf-tools--poddefaults-webhook 
+==> Final status
+NAME                                    WAVE     SYNC     HEALTH    OP
+deploykf-app-of-apps                    <none>   Synced   Healthy   Succeeded
+dkf-core--deploykf-auth                 21       Synced   Healthy   Succeeded
+dkf-core--deploykf-dashboard            21       Synced   Healthy   Succeeded
+dkf-core--deploykf-istio-gateway        20       Synced   Healthy   Succeeded
+dkf-core--deploykf-profiles-generator   23       Synced   Healthy   Succeeded
+dkf-dep--cert-manager                   10       Synced   Healthy   Succeeded
+dkf-dep--istio                          11       Synced   Healthy   Succeeded
+dkf-dep--kyverno                        19       Synced   Healthy   Succeeded
+dkf-opt--deploykf-minio                 30       Synced   Healthy   Succeeded
+dkf-opt--deploykf-mysql                 30       Synced   Healthy   Succeeded
+kf-dep--argo-workflows                  50       Synced   Healthy   Succeeded
+kf-tools--pipelines                     60       Synced   Healthy   Succeeded
+kf-tools--poddefaults-webhook           60       Synced   Healthy   Succeeded

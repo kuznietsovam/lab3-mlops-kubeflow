@@ -1,0 +1,61 @@
+# ArgoCD "app-of-apps" for deployKF. ArgoCD runs the deployKF plugin, which GENERATES all child Applications
+# (cert-manager, istio, kyverno, dex/oauth2-proxy, minio, mysql, Kubeflow Pipelines ...) from the values below.
+# Changing `values` here and syncing in ArgoCD is the "configuration change delivered by ArgoCD" (OutOfSync -> Synced).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: deploykf-app-of-apps
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: deploykf-app-of-apps
+    app.kubernetes.io/part-of: deploykf
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/deployKF/deployKF.git
+    targetRevision: v0.1.5
+    path: "."
+    plugin:
+      name: deploykf
+      parameters:
+        - name: source_version
+          string: "0.1.5"
+        # base values shipped by deployKF itself (inside the repo above)
+        - name: values_files
+          array:
+            - ./sample-values.yaml
+        # our overrides (highest precedence) - THIS is what we change to demonstrate GitOps sync
+        - name: values
+          string: |
+            argocd:
+              namespace: argocd
+              project: default
+
+            ## Kubeflow tools: keep only what the lab needs (Pipelines) to fit into the memory of a laptop
+            kubeflow_tools:
+              katib:
+                enabled: false
+              notebooks:
+                enabled: false
+              tensorboards:
+                enabled: false
+              volumes:
+                enabled: false
+              training_operator:
+                enabled: false
+              pipelines:
+                profileResourceGeneration:
+                  kfpApiTokenPodDefault: false
+
+            deploykf_core:
+              deploykf_istio_gateway:
+                gateway:
+                  hostname: deploykf.example.com
+                  ports:
+                    http: 8080
+                    https: 8443
+                gatewayService:
+                  type: LoadBalancer
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd

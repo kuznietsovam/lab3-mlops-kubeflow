@@ -1,0 +1,416 @@
+# PIPELINE DEFINITION
+# Name: breast-cancer-mlops
+# Description: load -> train -> evaluate -> quality gate -> predict (Lab 3, KFP v2)
+# Inputs:
+#    min_accuracy: float [Default: 0.9]
+#    n_estimators: int [Default: 100.0]
+#    sample_row: int [Default: 7.0]
+#    seed: int [Default: 42.0]
+#    test_size: float [Default: 0.25]
+components:
+  comp-condition-1:
+    dag:
+      tasks:
+        predict-sample:
+          cachingOptions:
+            enableCache: true
+          componentRef:
+            name: comp-predict-sample
+          inputs:
+            artifacts:
+              model:
+                componentInputArtifact: pipelinechannel--train-model-model
+              test_data:
+                componentInputArtifact: pipelinechannel--load-data-test_data
+            parameters:
+              row:
+                componentInputParameter: pipelinechannel--sample_row
+          taskInfo:
+            name: predict-sample
+    inputDefinitions:
+      artifacts:
+        pipelinechannel--load-data-test_data:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+        pipelinechannel--train-model-model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+      parameters:
+        pipelinechannel--evaluate-model-Output:
+          parameterType: NUMBER_DOUBLE
+        pipelinechannel--min_accuracy:
+          parameterType: NUMBER_DOUBLE
+        pipelinechannel--sample_row:
+          parameterType: NUMBER_INTEGER
+  comp-evaluate-model:
+    executorLabel: exec-evaluate-model
+    inputDefinitions:
+      artifacts:
+        model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+        test_data:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+    outputDefinitions:
+      artifacts:
+        cls_metrics:
+          artifactType:
+            schemaTitle: system.ClassificationMetrics
+            schemaVersion: 0.0.1
+        metrics:
+          artifactType:
+            schemaTitle: system.Metrics
+            schemaVersion: 0.0.1
+      parameters:
+        Output:
+          parameterType: NUMBER_DOUBLE
+  comp-load-data:
+    executorLabel: exec-load-data
+    inputDefinitions:
+      parameters:
+        seed:
+          parameterType: NUMBER_INTEGER
+        test_size:
+          parameterType: NUMBER_DOUBLE
+    outputDefinitions:
+      artifacts:
+        test_data:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+        train_data:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+      parameters:
+        Output:
+          parameterType: NUMBER_INTEGER
+  comp-predict-sample:
+    executorLabel: exec-predict-sample
+    inputDefinitions:
+      artifacts:
+        model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+        test_data:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+      parameters:
+        row:
+          parameterType: NUMBER_INTEGER
+    outputDefinitions:
+      parameters:
+        Output:
+          parameterType: STRING
+  comp-train-model:
+    executorLabel: exec-train-model
+    inputDefinitions:
+      artifacts:
+        train_data:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+      parameters:
+        n_estimators:
+          parameterType: NUMBER_INTEGER
+        seed:
+          parameterType: NUMBER_INTEGER
+    outputDefinitions:
+      artifacts:
+        model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+        train_metrics:
+          artifactType:
+            schemaTitle: system.Metrics
+            schemaVersion: 0.0.1
+deploymentSpec:
+  executors:
+    exec-evaluate-model:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - evaluate_model
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'scikit-learn==1.7.2'\
+          \ 'pandas==2.3.3' 'joblib==1.5.2'  &&  python3 -m pip install --quiet --no-warn-script-location\
+          \ 'kfp==2.18.3' '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"\
+          3.9\"' && \"$0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef evaluate_model(test_data: Input[Dataset], model: Input[Model],\n\
+          \                   metrics: Output[Metrics], cls_metrics: Output[ClassificationMetrics])\
+          \ -> float:\n    \"\"\"Evaluate on the hold-out set; publish metrics + confusion\
+          \ matrix to the KFP UI.\"\"\"\n    import joblib\n    import pandas as pd\n\
+          \    from sklearn.metrics import accuracy_score, confusion_matrix, f1_score,\
+          \ precision_score, recall_score, roc_auc_score\n\n    bundle = joblib.load(model.path)\n\
+          \    clf, features = bundle[\"model\"], bundle[\"features\"]\n    df = pd.read_csv(test_data.path)\n\
+          \    X, y = df[features], df[\"target\"]\n    pred, proba = clf.predict(X),\
+          \ clf.predict_proba(X)[:, 1]\n    acc = float(accuracy_score(y, pred))\n\
+          \    metrics.log_metric(\"accuracy\", acc)\n    metrics.log_metric(\"precision\"\
+          , float(precision_score(y, pred)))\n    metrics.log_metric(\"recall\", float(recall_score(y,\
+          \ pred)))\n    metrics.log_metric(\"f1\", float(f1_score(y, pred)))\n  \
+          \  metrics.log_metric(\"roc_auc\", float(roc_auc_score(y, proba)))\n   \
+          \ cm = confusion_matrix(y, pred)\n    cls_metrics.log_confusion_matrix([\"\
+          malignant\", \"benign\"], cm.tolist())\n    print(f\"accuracy={acc:.4f}\
+          \ f1={f1_score(y, pred):.4f} roc_auc={roc_auc_score(y, proba):.4f}\")\n\
+          \    print(\"confusion matrix [[TN FP] [FN TP]] =\", cm.tolist())\n    return\
+          \ acc\n\n"
+        image: python:3.12-slim
+    exec-load-data:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - load_data
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'scikit-learn==1.7.2'\
+          \ 'pandas==2.3.3' 'joblib==1.5.2'  &&  python3 -m pip install --quiet --no-warn-script-location\
+          \ 'kfp==2.18.3' '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"\
+          3.9\"' && \"$0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef load_data(test_size: float, seed: int, train_data: Output[Dataset],\
+          \ test_data: Output[Dataset]) -> int:\n    \"\"\"Load the data set and split\
+          \ it into train / test CSV files.\"\"\"\n    import pandas as pd\n    from\
+          \ sklearn.datasets import load_breast_cancer\n    from sklearn.model_selection\
+          \ import train_test_split\n\n    bunch = load_breast_cancer(as_frame=True)\n\
+          \    df = bunch.frame  # 30 features + 'target' (0 = malignant, 1 = benign)\n\
+          \    train, test = train_test_split(df, test_size=test_size, random_state=seed,\
+          \ stratify=df[\"target\"])\n    train.to_csv(train_data.path, index=False)\n\
+          \    test.to_csv(test_data.path, index=False)\n    train_data.metadata.update({\"\
+          rows\": len(train), \"features\": df.shape[1] - 1})\n    test_data.metadata.update({\"\
+          rows\": len(test)})\n    print(f\"data set: {df.shape[0]} rows, {df.shape[1]\
+          \ - 1} features; train={len(train)} test={len(test)}\")\n    return len(df)\n\
+          \n"
+        image: python:3.12-slim
+    exec-predict-sample:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - predict_sample
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'scikit-learn==1.7.2'\
+          \ 'pandas==2.3.3' 'joblib==1.5.2'  &&  python3 -m pip install --quiet --no-warn-script-location\
+          \ 'kfp==2.18.3' '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"\
+          3.9\"' && \"$0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef predict_sample(test_data: Input[Dataset], model: Input[Model],\
+          \ row: int) -> str:\n    \"\"\"The actual 'prediction': classify one patient\
+          \ (row of the test set) with the trained model.\"\"\"\n    import joblib\n\
+          \    import pandas as pd\n\n    bundle = joblib.load(model.path)\n    clf,\
+          \ features = bundle[\"model\"], bundle[\"features\"]\n    df = pd.read_csv(test_data.path)\n\
+          \    sample = df.iloc[[row % len(df)]]\n    label = {0: \"malignant\", 1:\
+          \ \"benign\"}\n    p = clf.predict_proba(sample[features])[0]\n    pred\
+          \ = int(clf.predict(sample[features])[0])\n    actual = int(sample[\"target\"\
+          ].iloc[0])\n    msg = (f\"patient #{row}: predicted={label[pred]} (P(malignant)={p[0]:.3f},\
+          \ P(benign)={p[1]:.3f}); \"\n           f\"actual={label[actual]}; {'CORRECT'\
+          \ if pred == actual else 'WRONG'}\")\n    print(msg)\n    return msg\n\n"
+        image: python:3.12-slim
+    exec-train-model:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - train_model
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'scikit-learn==1.7.2'\
+          \ 'pandas==2.3.3' 'joblib==1.5.2'  &&  python3 -m pip install --quiet --no-warn-script-location\
+          \ 'kfp==2.18.3' '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"\
+          3.9\"' && \"$0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef train_model(train_data: Input[Dataset], n_estimators: int, seed:\
+          \ int,\n                model: Output[Model], train_metrics: Output[Metrics]):\n\
+          \    \"\"\"Train a RandomForest classifier and save it as a model artifact.\"\
+          \"\"\n    import joblib\n    import pandas as pd\n    from sklearn.ensemble\
+          \ import RandomForestClassifier\n\n    df = pd.read_csv(train_data.path)\n\
+          \    X, y = df.drop(columns=\"target\"), df[\"target\"]\n    clf = RandomForestClassifier(n_estimators=n_estimators,\
+          \ random_state=seed, n_jobs=-1).fit(X, y)\n    joblib.dump({\"model\": clf,\
+          \ \"features\": list(X.columns)}, model.path)\n    model.metadata.update({\"\
+          framework\": \"scikit-learn\", \"algorithm\": \"RandomForest\", \"n_estimators\"\
+          : n_estimators})\n    train_metrics.log_metric(\"train_accuracy\", float(clf.score(X,\
+          \ y)))\n    print(f\"trained RandomForest(n_estimators={n_estimators});\
+          \ train accuracy={clf.score(X, y):.4f}\")\n\n"
+        image: python:3.12-slim
+pipelineInfo:
+  description: load -> train -> evaluate -> quality gate -> predict (Lab 3, KFP v2)
+  name: breast-cancer-mlops
+root:
+  dag:
+    tasks:
+      condition-1:
+        componentRef:
+          name: comp-condition-1
+        dependentTasks:
+        - evaluate-model
+        - load-data
+        - train-model
+        inputs:
+          artifacts:
+            pipelinechannel--load-data-test_data:
+              taskOutputArtifact:
+                outputArtifactKey: test_data
+                producerTask: load-data
+            pipelinechannel--train-model-model:
+              taskOutputArtifact:
+                outputArtifactKey: model
+                producerTask: train-model
+          parameters:
+            pipelinechannel--evaluate-model-Output:
+              taskOutputParameter:
+                outputParameterKey: Output
+                producerTask: evaluate-model
+            pipelinechannel--min_accuracy:
+              componentInputParameter: min_accuracy
+            pipelinechannel--sample_row:
+              componentInputParameter: sample_row
+        taskInfo:
+          name: quality-gate
+        triggerPolicy:
+          condition: inputs.parameter_values['pipelinechannel--evaluate-model-Output']
+            >= inputs.parameter_values['pipelinechannel--min_accuracy']
+      evaluate-model:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-evaluate-model
+        dependentTasks:
+        - load-data
+        - train-model
+        inputs:
+          artifacts:
+            model:
+              taskOutputArtifact:
+                outputArtifactKey: model
+                producerTask: train-model
+            test_data:
+              taskOutputArtifact:
+                outputArtifactKey: test_data
+                producerTask: load-data
+        taskInfo:
+          name: evaluate-model
+      load-data:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-load-data
+        inputs:
+          parameters:
+            seed:
+              componentInputParameter: seed
+            test_size:
+              componentInputParameter: test_size
+        taskInfo:
+          name: load-data
+      train-model:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-train-model
+        dependentTasks:
+        - load-data
+        inputs:
+          artifacts:
+            train_data:
+              taskOutputArtifact:
+                outputArtifactKey: train_data
+                producerTask: load-data
+          parameters:
+            n_estimators:
+              componentInputParameter: n_estimators
+            seed:
+              componentInputParameter: seed
+        taskInfo:
+          name: train-model
+  inputDefinitions:
+    parameters:
+      min_accuracy:
+        defaultValue: 0.9
+        isOptional: true
+        parameterType: NUMBER_DOUBLE
+      n_estimators:
+        defaultValue: 100.0
+        isOptional: true
+        parameterType: NUMBER_INTEGER
+      sample_row:
+        defaultValue: 7.0
+        isOptional: true
+        parameterType: NUMBER_INTEGER
+      seed:
+        defaultValue: 42.0
+        isOptional: true
+        parameterType: NUMBER_INTEGER
+      test_size:
+        defaultValue: 0.25
+        isOptional: true
+        parameterType: NUMBER_DOUBLE
+schemaVersion: 2.1.0
+sdkVersion: kfp-2.18.3

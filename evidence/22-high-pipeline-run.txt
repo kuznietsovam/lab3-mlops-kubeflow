@@ -1,0 +1,31 @@
+$ python submit.py --host https://deploykf.example.com:8443/pipeline --dex user1@example.com:*** --namespace team-1 --experiment breast-cancer-dkf
+Experiment details: https://deploykf.example.com:8443/pipeline/#/experiments/details/62a347c1-d377-44c2-ade4-bbc3da3bf8ea
+Run details: https://deploykf.example.com:8443/pipeline/#/runs/details/8308e2a5-0044-41cc-b481-887f77b8ef1c
+run id: 8308e2a5-0044-41cc-b481-887f77b8ef1c
+[   0s] state=PENDING
+[  10s] state=RUNNING
+[  20s] state=RUNNING
+[  30s] state=RUNNING
+[  40s] state=RUNNING
+[  50s] state=RUNNING
+[  60s] state=RUNNING
+[  70s] state=SUCCEEDED
+
+tasks:
+  evaluate-model-driver  SUCCEEDED
+  train-model-driver     SUCCEEDED
+  executor               SKIPPED
+  predict-sample         SUCCEEDED
+  train-model            SUCCEEDED
+  root                   SUCCEEDED
+  executor               SKIPPED
+  predict-sample-driver  SUCCEEDED
+  load-data-driver       SUCCEEDED
+  load-data              SUCCEEDED
+  breast-cancer-mlops-msplj SUCCEEDED
+  root-driver            SUCCEEDED
+  condition-1            SUCCEEDED
+  executor               SKIPPED
+  executor               SKIPPED
+  evaluate-model         SUCCEEDED
+  condition-1-driver     SUCCEEDED

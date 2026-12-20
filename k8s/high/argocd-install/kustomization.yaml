@@ -1,0 +1,21 @@
+# Argo CD v2.10.11 + deployKF plugin (vendored from deployKF v0.1.5 argocd-plugin/argocd-install).
+# FIX for 2026: Bitnami removed docker.io/bitnami/kubectl (Aug 2025) -> use the archived bitnamilegacy mirror.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - https://raw.githubusercontent.com/argoproj/argo-cd/v2.10.11/manifests/install.yaml
+  - deploykf-plugin/assets-pvc.yaml
+
+patchesStrategicMerge:
+  - deploykf-plugin/repo-server-patch.yaml
+
+configMapGenerator:
+  - name: argocd-deploykf-plugin
+    files:
+      - deploykf-plugin/plugin.yaml
+
+images:
+  - name: "docker.io/bitnami/kubectl"
+    newName: "docker.io/bitnamilegacy/kubectl"
+    newTag: "1.26.10"

@@ -1,0 +1,15 @@
+$ kubectl get scheduledworkflows -n kubeflow
+NAME                       AGE
+retrain-every-2-minmh549   13m
+
+$ kubectl get workflows -n kubeflow
+NAME                                   STATUS      AGE     MESSAGE
+breast-cancer-mlops-gdpzh              Succeeded   19m     
+retrain-every-2-minmh549-1-196471679   Succeeded   12m     
+retrain-every-2-minmh549-2-213249298   Succeeded   8m11s   
+retrain-every-2-minmh549-3-230026917   Succeeded   4m26s   
+
+$ kubectl logs deploy/ml-pipeline-scheduledworkflow | grep Submitting
+time="2026-12-12T21:20:01Z" level=info msg="Submitting workflow for ScheduledWorkflow (retrain-every-2-minmh549): workflow (retrain-every-2-minmh549-1-196471679) successfully submitted (scheduled at: 2026-12-12 21:20:00 +0000 UTC)
+time="2026-12-12T21:24:01Z" level=info msg="Submitting workflow for ScheduledWorkflow (retrain-every-2-minmh549): workflow (retrain-every-2-minmh549-2-213249298) successfully submitted (scheduled at: 2026-12-12 21:24:00 +0000 UTC)
+time="2026-12-12T21:27:46Z" level=info msg="Submitting workflow for ScheduledWorkflow (retrain-every-2-minmh549): workflow (retrain-every-2-minmh549-3-230026917) successfully submitted (scheduled at: 2026-12-12 21:26:00 +0000 UTC)

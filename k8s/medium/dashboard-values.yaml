@@ -1,0 +1,6 @@
+# kubernetes-dashboard chart: keep it small, no metrics scraper needed for the lab
+app:
+  ingress:
+    enabled: false
+metricsScraper:
+  enabled: true
